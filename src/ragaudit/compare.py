@@ -7,9 +7,8 @@ regression: ``candidate - baseline < -tolerance``. With the default tolerance of
 
 from pydantic import BaseModel
 
+from ragaudit.aggregate import METRIC_KEYS, validate_aggregate
 from ragaudit.models import AuditReport
-
-_METRIC_KEYS = ("recall_at_k", "precision_at_k", "mrr", "ndcg_at_k", "hit_at_k")
 
 
 class MetricDelta(BaseModel):
@@ -34,8 +33,10 @@ def compare_reports(
     baseline: AuditReport, candidate: AuditReport, tolerance: float = 0.0
 ) -> CompareResult:
     """Diff candidate against baseline; flag any metric that dropped beyond tolerance."""
+    validate_aggregate(baseline.aggregate)
+    validate_aggregate(candidate.aggregate)
     deltas: list[MetricDelta] = []
-    for metric in _METRIC_KEYS:
+    for metric in METRIC_KEYS:
         base_val = baseline.aggregate[metric]
         cand_val = candidate.aggregate[metric]
         delta = cand_val - base_val

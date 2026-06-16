@@ -1,5 +1,7 @@
 """Tests for run-to-run regression comparison."""
 
+import pytest
+
 from ragaudit.aggregate import build_report
 from ragaudit.compare import compare_reports
 from ragaudit.models import GoldItem, RunItem
@@ -56,6 +58,13 @@ def test_tolerance_boundary_drop_equal_to_tolerance_not_regression():
     result = compare_reports(_r(RUNS_BASE), _r(RUNS_WORSE), tolerance=0.5)
     recall = next(d for d in result.deltas if d.metric == "recall_at_k")
     assert recall.regressed is False
+
+
+def test_compare_rejects_report_missing_metric_key():
+    base = _r(RUNS_BASE)
+    broken = base.model_copy(update={"aggregate": {"recall_at_k": 0.5}})
+    with pytest.raises(ValueError, match="incompatible report"):
+        compare_reports(base, broken)
 
 
 def test_deltas_cover_all_five_metrics():

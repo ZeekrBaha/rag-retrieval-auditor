@@ -122,7 +122,11 @@ def compare(
     """Compare two audit JSON reports; exit 1 if any metric regressed beyond tolerance."""
     base = _read_report(baseline)
     cand = _read_report(candidate)
-    result = compare_reports(base, cand, tolerance=tolerance)
+    try:
+        result = compare_reports(base, cand, tolerance=tolerance)
+    except ValueError as exc:
+        err_console.print(f"[red]error:[/red] {exc}")
+        raise typer.Exit(code=2) from exc
     table = Table(title=f"Compare (tolerance={tolerance:.4f})")
     for col in ("metric", "baseline", "candidate", "delta", "status"):
         table.add_column(col, justify="right" if col != "metric" else "left")

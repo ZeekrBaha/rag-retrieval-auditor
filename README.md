@@ -124,6 +124,28 @@ edge-case behavior), and hand-derived worked examples live in
 [docs/metrics.md](docs/metrics.md). Architecture is in
 [docs/architecture.md](docs/architecture.md).
 
+> **Convention — `precision@k` divides by `k`, not by the number returned.** A
+> run that returns 2 chunks (both relevant) at `k=5` scores `0.40`, not `1.00`.
+> This is the standard pytrec_eval/ranx convention; if you prefer
+> `hits / min(k, len(retrieved))`, score with a `k` equal to your result length.
+
+## Repo map
+
+| Path | What it is |
+|------|-----------|
+| `src/ragaudit/models.py` | Pydantic v2 schema — the typed boundary (gold/runs/metrics/report) |
+| `src/ragaudit/metrics.py` | Pure, deterministic metric math (recall/precision/MRR/nDCG/hit) |
+| `src/ragaudit/aggregate.py` | Gold↔run matching, warnings, `AuditReport`; `validate_aggregate` |
+| `src/ragaudit/io.py` | JSONL loaders with line-numbered errors |
+| `src/ragaudit/gate.py` | Threshold pass/fail (CI gate) |
+| `src/ragaudit/compare.py` | Baseline-vs-candidate regression deltas |
+| `src/ragaudit/reports/` | JSON (sorted, byte-stable) + Markdown (Jinja2) reporters |
+| `src/ragaudit/cli.py` | Typer CLI: `run` · `gate` · `compare` · `explain` |
+| `examples/` | Runnable sample gold/runs + golden audit output |
+| `docs/metrics.md` | Metric formulas, conventions, worked examples |
+| `docs/architecture.md` | Layers + dependency direction |
+| `tests/` | 1:1 test file per source module |
+
 ## Develop
 
 ```bash

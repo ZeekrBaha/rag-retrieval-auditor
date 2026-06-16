@@ -9,7 +9,18 @@ pure :mod:`ragaudit.metrics` engine.
 from ragaudit.metrics import score_query
 from ragaudit.models import AuditReport, GoldItem, QueryMetrics, RunItem
 
-_METRIC_KEYS = ("recall_at_k", "precision_at_k", "mrr", "ndcg_at_k", "hit_at_k")
+#: The five aggregate metric keys every report carries. Consumers (gate, compare)
+#: validate against this so a foreign/older report schema fails loudly, not with a
+#: raw ``KeyError``.
+METRIC_KEYS = ("recall_at_k", "precision_at_k", "mrr", "ndcg_at_k", "hit_at_k")
+_METRIC_KEYS = METRIC_KEYS  # backwards-compatible internal alias
+
+
+def validate_aggregate(aggregate: dict[str, float]) -> None:
+    """Raise ``ValueError`` if ``aggregate`` is missing any required metric key."""
+    missing = [key for key in METRIC_KEYS if key not in aggregate]
+    if missing:
+        raise ValueError(f"incompatible report: aggregate missing metric(s) {', '.join(missing)}")
 
 
 def build_report(gold: list[GoldItem], runs: list[RunItem], k: int) -> AuditReport:

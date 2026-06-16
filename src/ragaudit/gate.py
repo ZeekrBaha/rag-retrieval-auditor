@@ -7,6 +7,7 @@ a failing gate to a non-zero exit code.
 
 from pydantic import BaseModel
 
+from ragaudit.aggregate import validate_aggregate
 from ragaudit.models import AuditReport
 
 # threshold field -> aggregate metric key
@@ -48,6 +49,7 @@ class GateResult(BaseModel):
 
 def evaluate_gate(report: AuditReport, thresholds: GateThresholds) -> GateResult:
     """Evaluate every supplied threshold against the report's aggregate metrics."""
+    validate_aggregate(report.aggregate)
     checks: list[GateCheck] = []
     failures: list[str] = []
 

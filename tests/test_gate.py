@@ -1,5 +1,7 @@
 """Tests for the CI gate: aggregate metrics vs minimum thresholds."""
 
+import pytest
+
 from ragaudit.aggregate import build_report
 from ragaudit.gate import GateThresholds, evaluate_gate
 from ragaudit.models import GoldItem, RunItem
@@ -46,6 +48,12 @@ def test_failure_message_includes_value_and_threshold():
     result = evaluate_gate(_report(), GateThresholds(min_precision=0.5))
     msg = result.failures[0]
     assert "0.2" in msg and "0.5" in msg
+
+
+def test_gate_rejects_report_missing_metric_key():
+    broken = _report().model_copy(update={"aggregate": {"recall_at_k": 0.5}})
+    with pytest.raises(ValueError, match="incompatible report"):
+        evaluate_gate(broken, GateThresholds(min_mrr=0.5))
 
 
 def test_checks_cover_every_supplied_threshold():

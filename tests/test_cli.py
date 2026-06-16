@@ -158,6 +158,24 @@ def test_explain_query_with_no_run_output(tmp_path):
     assert "no retriever output" in result.stdout.lower()
 
 
+def test_compare_incompatible_report_schema_exits_cleanly(tmp_path):
+    good = tmp_path / "good.json"
+    broken = tmp_path / "broken.json"
+    write_json(
+        build_report(load_gold(EXAMPLES / "gold.jsonl"), load_runs(EXAMPLES / "runs.jsonl"), 5),
+        good,
+    )
+    # valid AuditReport shape but aggregate is missing metric keys
+    broken.write_text(
+        '{"k": 5, "n_queries": 1, "aggregate": {"recall_at_k": 0.5},'
+        ' "per_query": [], "warnings": []}',
+        encoding="utf-8",
+    )
+    result = runner.invoke(app, ["compare", "--baseline", str(good), "--candidate", str(broken)])
+    assert result.exit_code != 0
+    assert "incompatible" in result.stdout.lower() + result.output.lower()
+
+
 def test_compare_missing_baseline_file_exits_nonzero(tmp_path):
     result = runner.invoke(
         app,
