@@ -1,0 +1,5 @@
+{"query_id": "q_001", "query": "how to reset password", "relevant_chunk_ids": ["c_12", "c_88"]}
+{"query_id": "q_002", "query": "export my data to csv", "relevant_chunk_ids": ["c_5"]}
+{"query_id": "q_003", "query": "delete my account permanently", "relevant_chunk_ids": ["c_30", "c_31"]}
+{"query_id": "q_004", "query": "change account email address", "relevant_chunk_ids": ["c_44"]}
+{"query_id": "q_005", "query": "set up two factor authentication", "relevant_chunk_ids": ["c_60", "c_61", "c_62"]}

@@ -1,0 +1,35 @@
+# RAG Retrieval Audit
+
+**k** = {{ report.k }} · **queries** = {{ report.n_queries }}
+
+## Aggregate (mean over queries)
+
+| Metric | Value |
+|--------|-------|
+| recall@k | {{ "%.4f"|format(report.aggregate["recall_at_k"]) }} |
+| precision@k | {{ "%.4f"|format(report.aggregate["precision_at_k"]) }} |
+| MRR | {{ "%.4f"|format(report.aggregate["mrr"]) }} |
+| nDCG@k | {{ "%.4f"|format(report.aggregate["ndcg_at_k"]) }} |
+| hit@k | {{ "%.4f"|format(report.aggregate["hit_at_k"]) }} |
+
+## Worst {{ worst|length }} queries (lowest recall first)
+
+| query_id | recall@k | precision@k | MRR | nDCG@k | hit@k | missed |
+|----------|----------|-------------|-----|--------|-------|--------|
+{% for q in worst -%}
+| {{ q.query_id }} | {{ "%.4f"|format(q.recall_at_k) }} | {{ "%.4f"|format(q.precision_at_k) }} | {{ "%.4f"|format(q.mrr) }} | {{ "%.4f"|format(q.ndcg_at_k) }} | {{ q.hit_at_k }} | {{ q.missed_chunk_ids|join(", ") if q.missed_chunk_ids else "—" }} |
+{% endfor %}
+## Per-query detail
+
+| query_id | recall@k | precision@k | MRR | nDCG@k | hit@k | missed |
+|----------|----------|-------------|-----|--------|-------|--------|
+{% for q in report.per_query -%}
+| {{ q.query_id }} | {{ "%.4f"|format(q.recall_at_k) }} | {{ "%.4f"|format(q.precision_at_k) }} | {{ "%.4f"|format(q.mrr) }} | {{ "%.4f"|format(q.ndcg_at_k) }} | {{ q.hit_at_k }} | {{ q.missed_chunk_ids|join(", ") if q.missed_chunk_ids else "—" }} |
+{% endfor %}
+{% if report.warnings -%}
+## Warnings
+
+{% for w in report.warnings -%}
+- {{ w }}
+{% endfor %}
+{%- endif %}
